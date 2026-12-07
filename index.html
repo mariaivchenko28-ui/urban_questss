@@ -1,0 +1,147 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Городские истории — Urban Quests</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-wrap">
+      <canvas id="game" width="960" height="640"></canvas>
+      <div id="hud" class="hud hidden">
+        <div class="hud-left">
+          <div class="hud-panel">
+            <div class="hud-title" id="hud-chapter">Глава 1</div>
+            <div class="hud-sub" id="hud-level-name">Тихий квартал</div>
+          </div>
+          <div class="hud-panel quest-panel">
+            <div class="hud-label">Текущее задание</div>
+            <div id="hud-quest" class="hud-quest">—</div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-panel hud-stats">
+            <div><span class="stat-label">Квесты:</span> <span id="hud-quests-count">0/0</span></div>
+            <div><span class="stat-label">Время:</span> <span id="hud-time">0:00</span></div>
+          </div>
+          <div class="hud-panel hud-hints">
+            <span class="kbd">J</span> журнал
+            <span class="sep">·</span>
+            <span class="kbd">Tab</span> ачивки
+            <span class="sep">·</span>
+            <span class="kbd">E</span> действие
+          </div>
+        </div>
+      </div>
+      <div id="interaction-hint" class="interaction-hint hidden"><span class="kbd">E</span> <span id="interaction-hint-text">Поговорить</span></div>
+
+      <div id="dialogue" class="overlay-panel hidden">
+        <div class="dialogue-box">
+          <div class="dialogue-header">
+            <div class="portrait" id="dialogue-portrait"></div>
+            <div>
+              <div class="dialogue-name" id="dialogue-name">NPC</div>
+              <div class="dialogue-role" id="dialogue-role"></div>
+            </div>
+          </div>
+          <div class="dialogue-text" id="dialogue-text"></div>
+          <div class="dialogue-choices" id="dialogue-choices"></div>
+          <div class="dialogue-footer">Кликни по варианту или нажми <span class="kbd">1</span>-<span class="kbd">3</span> · <span class="kbd">Esc</span> закрыть</div>
+        </div>
+      </div>
+
+      <div id="journal" class="overlay-panel hidden">
+        <div class="modal-box">
+          <div class="modal-header">
+            <div>
+              <div class="modal-title">Журнал заданий</div>
+              <div class="modal-sub" id="journal-sub">Глава 1</div>
+            </div>
+            <button class="close-btn" id="journal-close" aria-label="Закрыть">✕</button>
+          </div>
+          <div class="modal-body" id="journal-list"></div>
+          <div class="modal-footer">Нажми <span class="kbd">J</span> или <span class="kbd">Esc</span>, чтобы закрыть</div>
+        </div>
+      </div>
+
+      <div id="achievements" class="overlay-panel hidden">
+        <div class="modal-box modal-wide">
+          <div class="modal-header">
+            <div>
+              <div class="modal-title">🏆 Достижения</div>
+              <div class="modal-sub" id="achievements-sub">Ваш прогресс сохраняется автоматически</div>
+            </div>
+            <button class="close-btn" id="achievements-close" aria-label="Закрыть">✕</button>
+          </div>
+          <div class="modal-body achievements-grid" id="achievements-list"></div>
+          <div class="modal-footer">Нажми <span class="kbd">Tab</span> или <span class="kbd">Esc</span>, чтобы закрыть</div>
+        </div>
+      </div>
+
+      <div id="toast-container" class="toast-container"></div>
+
+      <div id="menu" class="menu-screen">
+        <div class="menu-card">
+          <div class="menu-badge">HTML5 Canvas · RPG</div>
+          <h1 class="menu-title">Городские<br><span>истории</span></h1>
+          <p class="menu-tagline">Небольшая атмосферная история о добрых делах, городских тайнах и соседях, которым не всё равно.</p>
+          <div class="menu-features">
+            <div class="feature"><span class="feature-icon">🗺️</span><span>3 района города</span></div>
+            <div class="feature"><span class="feature-icon">💬</span><span>Живые NPC и диалоги</span></div>
+            <div class="feature"><span class="feature-icon">🏆</span><span>Достижения и прогресс</span></div>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-new-game" class="btn primary">Новая игра</button>
+            <button id="btn-continue" class="btn secondary">Продолжить</button>
+          </div>
+          <div class="menu-controls">
+            <div><span class="kbd">WASD</span> / <span class="kbd">Стрелки</span> — движение</div>
+            <div><span class="kbd">E</span> / <span class="kbd">Пробел</span> — взаимодействие</div>
+            <div><span class="kbd">J</span> — журнал заданий · <span class="kbd">Tab</span> — достижения</div>
+          </div>
+          <div class="menu-footnote">Графика: Kenney RPG Urban Pack (CC0). Прогресс сохраняется в браузере.</div>
+        </div>
+      </div>
+
+      <div id="chapter-screen" class="menu-screen hidden">
+        <div class="menu-card chapter-card">
+          <div class="menu-badge" id="chapter-badge">Глава 1</div>
+          <h2 class="chapter-title" id="chapter-title">Тихий квартал</h2>
+          <p class="chapter-desc" id="chapter-desc"></p>
+          <div class="chapter-objectives" id="chapter-objectives"></div>
+          <button id="btn-start-chapter" class="btn primary">Начать главу</button>
+        </div>
+      </div>
+
+      <div id="level-complete" class="menu-screen hidden">
+        <div class="menu-card chapter-card">
+          <div class="menu-badge success">Глава пройдена!</div>
+          <h2 class="chapter-title" id="complete-title">Тихий квартал</h2>
+          <p class="chapter-desc" id="complete-desc"></p>
+          <div class="complete-stats" id="complete-stats"></div>
+          <div class="menu-actions">
+            <button id="btn-next-chapter" class="btn primary">Следующая глава</button>
+            <button id="btn-replay" class="btn secondary">Переиграть главу</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="game-complete" class="menu-screen hidden">
+        <div class="menu-card chapter-card">
+          <div class="menu-badge success">Финал</div>
+          <h2 class="chapter-title">Город говорит спасибо</h2>
+          <p class="chapter-desc">Вы прошли все три района, помогли жителям и раскрыли маленькие тайны большого города. Тихий квартал, площадь и деловой центр снова стали чуточку добрее — благодаря вам.</p>
+          <div class="complete-stats" id="final-stats"></div>
+          <div class="menu-actions">
+            <button id="btn-play-again" class="btn primary">Сыграть заново</button>
+            <button id="btn-final-achievements" class="btn secondary">Посмотреть достижения</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
